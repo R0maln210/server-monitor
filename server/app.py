@@ -21,6 +21,16 @@ def resultat():
 
     return {"message" : "Donnees bien recues"}, 201
 
+@app.route("/api/metrics", methods = ["GET"])
+def envoie_resultat():
+    con = sqlite3.connect("metrics.db")
+    cur = con.cursor()
+    cur.execute("SELECT * FROM metrics ORDER BY timestamp DESC LIMIT 20;")
+    mesures = cur.fetchall()
+    con.close()
+
+    return mesures, 200
+
 def init_db():
     con = sqlite3.connect("metrics.db")
     cur = con.cursor()
