@@ -3,6 +3,8 @@
 #include <sstream>
 #include <string>
 #include <filesystem>
+#include <thread>
+#include <chrono>
 
 double lireMemoire() {
     std::ifstream fichier("/proc/meminfo");
@@ -65,14 +67,30 @@ double lireMemoire() {
     }
  }
 
+ double lireProcesseur() {
+    double total1, inactif1;
+    lireCompteurs(total1, inactif1);
+    
+    std::this_thread::sleep_for(std::chrono::seconds(1));
+    
+    double total2, inactif2;
+    lireCompteurs(total2, inactif2);
+
+    double diffTotal = total2 - total1;
+    double diffInactif = inactif2 - inactif1;
+
+    double processeurUtilise = diffTotal - diffInactif;
+    double processeurCalculPourcentage = 100.0 * (processeurUtilise / diffTotal);
+    return processeurCalculPourcentage;
+
+ }
+
 int main() {
 
     std::cout << "Mémoire : " << lireMemoire() << " %\n";
 
     std::cout << "Disque : " << lireDisque() << " %\n";
 
-    double total, inactif;
-    lireCompteurs(total, inactif);
-    std::cout << "Total : " << total << " Inactif : " << inactif << "\n";
+    std::cout << "Processeur : " << lireProcesseur() << " %\n";
     return 0;
 }
