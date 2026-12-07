@@ -3,14 +3,12 @@
 #include <sstream>
 #include <string>
 
-int main() {
-    
+double lireMemoire() {
     std::ifstream fichier("/proc/meminfo");
     if (!fichier) {
         std::cerr << "Erreur d'ouverture du fichier\n";
-        return 1;
+        return -1;
     }
-
     double total = 0;
     double disponible = 0;
     std::string ligne;
@@ -31,7 +29,11 @@ int main() {
 
     double utilisee = total - disponible;
     double calculPourcentage = 100.0 * (utilisee / total);
-    std::cout << calculPourcentage << " %\n";
-    
+    return calculPourcentage;
+ }
+
+int main() {
+
+    std::cout << lireMemoire() << " \n";
     return 0;
 }
