@@ -3,6 +3,8 @@ from flask import request
 import sqlite3
 
 app = Flask(__name__)
+app.json.sort_keys = False
+
 
 @app.route("/")
 def hello_world():
@@ -24,12 +26,15 @@ def resultat():
 @app.route("/api/metrics", methods = ["GET"])
 def envoie_resultat():
     con = sqlite3.connect("metrics.db")
+    con.row_factory = sqlite3.Row
     cur = con.cursor()
     cur.execute("SELECT * FROM metrics ORDER BY timestamp DESC LIMIT 20;")
     mesures = cur.fetchall()
     con.close()
 
-    return mesures, 200
+    dictMesures = [dict(mesure) for mesure in mesures]
+
+    return dictMesures, 200
 
 def init_db():
     con = sqlite3.connect("metrics.db")
