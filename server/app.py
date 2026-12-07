@@ -12,6 +12,13 @@ def hello_world():
 def resultat():
     donnees = request.get_json()
     print(donnees)
+
+    con = sqlite3.connect("metrics.db")
+    cur = con.cursor()
+    cur.execute("INSERT INTO metrics(host, timestamp, cpu, memory, disk) VALUES(?, ?, ?, ?, ?)", (donnees["host"], donnees["timestamp"], donnees["cpu"], donnees["memory"], donnees["disk"]))
+    con.commit()
+    con.close()
+
     return {"message" : "Donnees bien recues"}, 201
 
 def init_db():
