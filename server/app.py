@@ -1,5 +1,6 @@
 from flask import Flask
 from flask import request
+import sqlite3
 
 app = Flask(__name__)
 
@@ -13,5 +14,13 @@ def resultat():
     print(donnees)
     return {"message" : "Donnees bien recues"}, 201
 
+def init_db():
+    con = sqlite3.connect("metrics.db")
+    cur = con.cursor()
+    cur.execute("CREATE TABLE IF NOT EXISTS metrics(identifiant INTEGER PRIMARY KEY, host TEXT, timestamp INTEGER, cpu REAL, memory REAL, disk REAL)")
+    con.commit()
+    con.close()
+
 if __name__ == "__main__":
+    init_db()
     app.run()
