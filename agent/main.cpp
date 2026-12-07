@@ -2,6 +2,7 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <filesystem>
 
 double lireMemoire() {
     std::ifstream fichier("/proc/meminfo");
@@ -9,8 +10,8 @@ double lireMemoire() {
         std::cerr << "Erreur d'ouverture du fichier\n";
         return -1;
     }
-    double total = 0;
-    double disponible = 0;
+    double memoireTotal = 0;
+    double memoireDisponible = 0;
     std::string ligne;
 
     while (std::getline(fichier, ligne)) {
@@ -20,20 +21,29 @@ double lireMemoire() {
         flux >> nom >> valeur;
 
         if (nom == "MemTotal:") {
-            total = valeur;
+            memoireTotal = valeur;
         }
         else if (nom == "MemAvailable:") {
-            disponible = valeur;
+            memoireDisponible = valeur;
         }
     }
 
-    double utilisee = total - disponible;
-    double calculPourcentage = 100.0 * (utilisee / total);
-    return calculPourcentage;
+    double memoireUtilisee = memoireTotal - memoireDisponible;
+    double memoireCalculPourcentage = 100.0 * (memoireUtilisee / memoireTotal);
+    return memoireCalculPourcentage;
+ }
+
+ double lireDisque() {
+    std::filesystem::space_info info = std::filesystem::space("/");
+
+    double disqueUtilise = info.capacity - info.available;
+    double disqueCalculPourcentage = 100.0 * (disqueUtilise / info.capacity);
+    return disqueCalculPourcentage;
  }
 
 int main() {
 
-    std::cout << lireMemoire() << " \n";
+    std::cout << "Mémoire : " << lireMemoire() << " %\n";
+    std::cout << "Disque : " << lireDisque() << " %\n";
     return 0;
 }
