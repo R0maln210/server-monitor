@@ -41,9 +41,38 @@ double lireMemoire() {
     return disqueCalculPourcentage;
  }
 
+ void lireCompteurs(double &compteursTotal, double &compteursInactif) {
+    std::ifstream fichier("/proc/stat");
+    if (!fichier) {
+        std::cerr << "Erreur d'ouverture du fichier\n";
+        return;
+    }
+    std::string ligne;
+    std::getline(fichier, ligne);
+    std::istringstream flux(ligne);
+    std::string cpu;
+    double valeur;
+    flux >> cpu;
+
+    compteursTotal = 0;
+    compteursInactif = 0;
+    for (int i = 0; i < 8; i++) {
+        flux >> valeur;
+        compteursTotal += valeur;
+        if (i == 3 or i == 4) {
+            compteursInactif += valeur;
+        }
+    }
+ }
+
 int main() {
 
     std::cout << "Mémoire : " << lireMemoire() << " %\n";
+
     std::cout << "Disque : " << lireDisque() << " %\n";
+
+    double total, inactif;
+    lireCompteurs(total, inactif);
+    std::cout << "Total : " << total << " Inactif : " << inactif << "\n";
     return 0;
 }
