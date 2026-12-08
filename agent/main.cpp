@@ -6,6 +6,8 @@
 #include <thread>
 #include <chrono>
 #include <ctime>
+#include <stdio.h>
+#include <curl/curl.h>
 
 double lireMemoire() {
     std::ifstream fichier("/proc/meminfo");
@@ -104,7 +106,31 @@ double lireMemoire() {
     return message.str();
  }
 
+ bool envoyerMessage(const std::string &message) {
+    CURL *curl;
+    CURLcode resultat = CURLE_FAILED_INIT;
+
+    curl = curl_easy_init();
+
+    if (curl) {
+        struct curl_slist *entetes = nullptr;
+        entetes = curl_slist_append(entetes, "Content-Type: application/json");
+        curl_easy_setopt(curl, CURLOPT_HTTPHEADER, entetes);
+        curl_easy_setopt(curl, CURLOPT_URL, "127.0.0.1:5000/api/metrics");
+        curl_easy_setopt(curl, CURLOPT_POSTFIELDS, message.c_str());
+
+        resultat = curl_easy_perform(curl);
+
+        if (resultat != CURLE_OK) {
+            std::cerr << "Échec de l'envoi : " << curl_easy_strerror(resultat) << "\n";
+        }
+        curl_slist_free_all(entetes);
+        curl_easy_cleanup(curl);
+    }
+    return resultat == CURLE_OK;
+ }
+
 int main() {
-    std::cout << creeMessage() << "\n";
+    envoyerMessage(creeMessage());
     return 0;
 }
