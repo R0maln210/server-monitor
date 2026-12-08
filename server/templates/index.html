@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moniteur de VM</title>
+</head>
+<body>
+    <h1 class="titre">Moniteur de serveur</h1>
+    <p class="processeur">Processeur : <span id="cpu">--</span>%</p>
+    <p class="memoire">Mémoire : <span id="memory">--</span>%</p>
+    <p class="disque">Disque : <span id="disk">--</span>%</p>
+    <p id="alerte"></p>
+    <script>
+        async function actualiser() {
+            const reponse = await fetch("/api/metrics");
+            const releves = await reponse.json();
+            const dernier = releves[0];
+            document.getElementById("cpu").textContent = dernier.cpu;
+            document.getElementById("memory").textContent = dernier.memory;
+            document.getElementById("disk").textContent = dernier.disk;
+        }
+
+        actualiser();
+        setInterval(actualiser, 5000);
+    </script>
+</body>
+</html>

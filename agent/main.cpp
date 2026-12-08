@@ -132,7 +132,6 @@ double lireMemoire() {
 
 int main() {
 
-
     while (true) {
         envoyerMessage(creeMessage());
         std::this_thread::sleep_for(std::chrono::seconds(4));

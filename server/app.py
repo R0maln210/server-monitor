@@ -1,6 +1,8 @@
 from flask import Flask
+from flask import render_template
 from flask import request
 import sqlite3
+
 
 app = Flask(__name__)
 app.json.sort_keys = False
@@ -8,7 +10,7 @@ app.json.sort_keys = False
 
 @app.route("/")
 def hello_world():
-    return "<p>Hello, world !</p>"
+    return render_template('index.html')
 
 @app.route("/api/metrics", methods = ["POST"])
 def resultat():
