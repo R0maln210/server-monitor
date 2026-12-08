@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <thread>
 #include <chrono>
+#include <ctime>
 
 double lireMemoire() {
     std::ifstream fichier("/proc/meminfo");
@@ -82,15 +83,28 @@ double lireMemoire() {
     double processeurUtilise = diffTotal - diffInactif;
     double processeurCalculPourcentage = 100.0 * (processeurUtilise / diffTotal);
     return processeurCalculPourcentage;
+ }
 
+ std::string creeMessage() {
+    std::string host = "pc-romain";
+    std::time_t timestamp = std::time(nullptr); 
+    double cpu = lireProcesseur();
+    double memory = lireMemoire();
+    double disk = lireDisque();
+
+    std::ostringstream message;
+
+    message << "{\"host\":\"" << host << "\""
+            << ",\"timestamp\":" << timestamp
+            << ",\"cpu\":" << cpu
+            << ",\"memory\":" << memory
+            << ",\"disk\":" << disk
+            << "}";
+
+    return message.str();
  }
 
 int main() {
-
-    std::cout << "Mémoire : " << lireMemoire() << " %\n";
-
-    std::cout << "Disque : " << lireDisque() << " %\n";
-
-    std::cout << "Processeur : " << lireProcesseur() << " %\n";
+    std::cout << creeMessage() << "\n";
     return 0;
 }
