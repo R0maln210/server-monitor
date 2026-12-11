@@ -26,9 +26,12 @@
             releves.reverse();
             const heures = releves.map(mesure => new Date(mesure.timestamp * 1000).toLocaleTimeString())
             const valeursCpu = releves.map(mesure => mesure.cpu)
+            const valeursMemory = releves.map(mesure => mesure.memory)
+            const valeursDisk = releves.map(mesure => mesure.disk)
             graphique.data.labels = heures;
             graphique.data.datasets[0].data = valeursCpu;
-            console.log(heures, valeursCpu);
+            graphique.data.datasets[1].data = valeursMemory;
+            graphique.data.datasets[2].data = valeursDisk;
             graphique.update();
         }
 
@@ -36,9 +39,16 @@
             type: "line",
             data: {
                 labels: [],
-                datasets: [{
-                    label: "Processeur (%)",
-                    data: []}]
+                datasets: [
+                    { label: "Processeur (%)", data: []},
+                    { label: "Mémoire (%)", data: []},
+                    { label: "Disque (%)", data: []}
+                ]
+            },
+            options: {
+                scales: {
+                    y: { min: 0, max: 100 }
+                }
             }
         });
 
