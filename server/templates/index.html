@@ -11,15 +11,36 @@
     <p class="memoire">Mémoire : <span id="memory">--</span>%</p>
     <p class="disque">Disque : <span id="disk">--</span>%</p>
     <p id="alerte"></p>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <canvas id="graphique"></canvas>
     <script>
         async function actualiser() {
             const reponse = await fetch("/api/metrics");
             const releves = await reponse.json();
             const dernier = releves[0];
-            document.getElementById("cpu").textContent = dernier.cpu;
-            document.getElementById("memory").textContent = dernier.memory;
-            document.getElementById("disk").textContent = dernier.disk;
+            document.getElementById("cpu").textContent = dernier.cpu.toFixed(1);
+            document.getElementById("memory").textContent = dernier.memory.toFixed(1);
+            document.getElementById("disk").textContent = dernier.disk.toFixed(1);
+
+            releves.reverse();
+            const heures = releves.map(mesure => new Date(mesure.timestamp * 1000).toLocaleTimeString())
+            const valeursCpu = releves.map(mesure => mesure.cpu)
+            graphique.data.labels = heures;
+            graphique.data.datasets[0].data = valeursCpu;
+            console.log(heures, valeursCpu);
+            graphique.update();
         }
+
+        const graphique = new Chart(document.getElementById("graphique"), {
+            type: "line",
+            data: {
+                labels: [],
+                datasets: [{
+                    label: "Processeur (%)",
+                    data: []}]
+            }
+        });
 
         actualiser();
         setInterval(actualiser, 5000);
