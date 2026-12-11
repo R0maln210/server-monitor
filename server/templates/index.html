@@ -18,10 +18,26 @@
         async function actualiser() {
             const reponse = await fetch("/api/metrics");
             const releves = await reponse.json();
+            if (releves.length === 0) {
+                return;
+            }
             const dernier = releves[0];
             document.getElementById("cpu").textContent = dernier.cpu.toFixed(1);
             document.getElementById("memory").textContent = dernier.memory.toFixed(1);
             document.getElementById("disk").textContent = dernier.disk.toFixed(1);
+
+            let message = "";
+            if (dernier.cpu > 90.0) {
+                message += "Processeur trop sollicité. ";
+            }
+            if (dernier.memory > 85.0) {
+                message += "Mémoire trop sollicitée. ";
+            }
+            if (dernier.disk > 90.0) {
+                message += "Disque trop sollicité. ";
+            }
+            document.getElementById("alerte").textContent = message;
+            document.getElementById("alerte").style.color = "red";
 
             releves.reverse();
             const heures = releves.map(mesure => new Date(mesure.timestamp * 1000).toLocaleTimeString())
