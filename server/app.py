@@ -6,6 +6,7 @@ import sqlite3
 
 app = Flask(__name__)
 app.json.sort_keys = False
+DB_PATH = 'metrics.db'
 
 
 @app.route("/")
@@ -17,7 +18,7 @@ def resultat():
     donnees = request.get_json()
     print(donnees)
 
-    con = sqlite3.connect("metrics.db")
+    con = sqlite3.connect(DB_PATH)
     cur = con.cursor()
     cur.execute("INSERT INTO metrics(host, timestamp, cpu, memory, disk) VALUES(?, ?, ?, ?, ?)", (donnees["host"], donnees["timestamp"], donnees["cpu"], donnees["memory"], donnees["disk"]))
     con.commit()
@@ -27,7 +28,7 @@ def resultat():
 
 @app.route("/api/metrics", methods = ["GET"])
 def envoie_resultat():
-    con = sqlite3.connect("metrics.db")
+    con = sqlite3.connect(DB_PATH)
     con.row_factory = sqlite3.Row
     cur = con.cursor()
     cur.execute("SELECT * FROM metrics ORDER BY timestamp DESC LIMIT 20;")
@@ -39,7 +40,7 @@ def envoie_resultat():
     return dictMesures, 200
 
 def init_db():
-    con = sqlite3.connect("metrics.db")
+    con = sqlite3.connect(DB_PATH)
     cur = con.cursor()
     cur.execute("CREATE TABLE IF NOT EXISTS metrics(identifiant INTEGER PRIMARY KEY, host TEXT, timestamp INTEGER, cpu REAL, memory REAL, disk REAL)")
     con.commit()
